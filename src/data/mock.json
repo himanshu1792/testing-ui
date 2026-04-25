@@ -1,0 +1,22 @@
+{
+  "stats": [
+    { "label": "Active Users", "value": 1284, "delta": "+12%" },
+    { "label": "Open Tickets", "value": 47, "delta": "-3%" },
+    { "label": "Applications", "value": 312, "delta": "+8%" },
+    { "label": "Revenue", "value": "$48.2k", "delta": "+5%" }
+  ],
+  "regions": ["North", "South", "East", "West"],
+  "departments": ["Engineering", "Sales", "Marketing", "Support", "Finance"],
+  "priorities": ["Low", "Medium", "High", "Urgent"],
+  "statuses": ["Draft", "Submitted", "In Review", "Approved", "Rejected"],
+  "applications": [
+    { "id": "APP-001", "name": "Aarav Sharma", "type": "Loan", "status": "Approved", "amount": 12000 },
+    { "id": "APP-002", "name": "Priya Patel", "type": "Credit Card", "status": "In Review", "amount": 5000 },
+    { "id": "APP-003", "name": "Rohan Mehta", "type": "Mortgage", "status": "Submitted", "amount": 240000 }
+  ],
+  "tickets": [
+    { "id": "TKT-101", "subject": "Login issue", "priority": "High", "department": "Support", "status": "Open" },
+    { "id": "TKT-102", "subject": "Payment failed", "priority": "Urgent", "department": "Finance", "status": "Open" },
+    { "id": "TKT-103", "subject": "Feature request", "priority": "Low", "department": "Engineering", "status": "Closed" }
+  ]
+}
