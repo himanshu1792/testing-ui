@@ -1,6 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import {
+  BriefcaseBusiness,
+  CircleDollarSign,
+  ClipboardCheck,
+  Eraser,
+  Plus,
+  Search,
+  Send,
+} from "lucide-react";
 import {
   Card,
   CardContent,
@@ -41,6 +50,13 @@ type Application = {
 
 const TYPES = ["Loan", "Credit Card", "Mortgage", "Insurance"];
 
+function statusClass(status: string) {
+  if (status === "Approved") return "bg-emerald-50 text-emerald-700";
+  if (status === "Rejected") return "bg-red-50 text-red-700";
+  if (status === "In Review") return "bg-amber-50 text-amber-700";
+  return "bg-primary/10 text-primary";
+}
+
 export default function ApplicationsPage() {
   const [items, setItems] = useState<Application[]>(
     mock.applications as Application[]
@@ -50,7 +66,28 @@ export default function ApplicationsPage() {
   const [status, setStatus] = useState("");
   const [amount, setAmount] = useState("");
   const [notes, setNotes] = useState("");
+  const [query, setQuery] = useState("");
   const [error, setError] = useState<string | null>(null);
+
+  const totals = useMemo(() => {
+    const totalAmount = items.reduce((sum, item) => sum + item.amount, 0);
+    const approved = items.filter((item) => item.status === "Approved").length;
+    return { totalAmount, approved };
+  }, [items]);
+
+  const filteredItems = items.filter((item) => {
+    const value = `${item.id} ${item.name} ${item.type} ${item.status}`.toLowerCase();
+    return value.includes(query.toLowerCase());
+  });
+
+  const resetForm = () => {
+    setName("");
+    setType("");
+    setStatus("");
+    setAmount("");
+    setNotes("");
+    setError(null);
+  };
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -67,142 +104,209 @@ export default function ApplicationsPage() {
       notes,
     };
     setItems([next, ...items]);
-    setName("");
-    setType("");
-    setStatus("");
-    setAmount("");
-    setNotes("");
-    setError(null);
+    resetForm();
   };
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold">Applications</h1>
-        <p className="text-muted-foreground">
-          Submit a new application — it will appear in the list below.
-        </p>
-      </div>
+      <header className="flex flex-col gap-4 border-b pb-6 lg:flex-row lg:items-end lg:justify-between">
+        <div>
+          <Badge variant="outline" className="mb-2 bg-background">
+            <BriefcaseBusiness className="size-3" aria-hidden="true" />
+            Intake management
+          </Badge>
+          <h1 className="text-2xl font-semibold tracking-normal sm:text-3xl">
+            Applications
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Create, review, and track customer applications in one workspace.
+          </p>
+        </div>
+        <Button onClick={() => setQuery("")} variant="outline">
+          <Search className="size-4" />
+          Clear search
+        </Button>
+      </header>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>New Application</CardTitle>
-          <CardDescription>Fill out and submit.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={submit} className="grid md:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label>Applicant Name</Label>
-              <Input
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Jane Doe"
-              />
+      <section className="grid gap-4 md:grid-cols-3">
+        <Card size="sm" className="bg-background/95">
+          <CardHeader className="flex-row items-center justify-between space-y-0">
+            <div>
+              <CardDescription>Total applications</CardDescription>
+              <CardTitle className="text-2xl">{items.length}</CardTitle>
             </div>
-            <div className="space-y-2">
-              <Label>Type</Label>
-              <Select value={type} onValueChange={(v) => setType(v ?? "")}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Select type" />
-                </SelectTrigger>
-                <SelectContent>
-                  {TYPES.map((t) => (
-                    <SelectItem key={t} value={t}>
-                      {t}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+            <ClipboardCheck className="size-5 text-primary" aria-hidden="true" />
+          </CardHeader>
+        </Card>
+        <Card size="sm" className="bg-background/95">
+          <CardHeader className="flex-row items-center justify-between space-y-0">
+            <div>
+              <CardDescription>Approved</CardDescription>
+              <CardTitle className="text-2xl">{totals.approved}</CardTitle>
             </div>
-            <div className="space-y-2">
-              <Label>Status</Label>
-              <Select value={status} onValueChange={(v) => setStatus(v ?? "")}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Select status" />
-                </SelectTrigger>
-                <SelectContent>
-                  {mock.statuses.map((s) => (
-                    <SelectItem key={s} value={s}>
-                      {s}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+            <Badge variant="secondary" className="bg-emerald-50 text-emerald-700">
+              Active
+            </Badge>
+          </CardHeader>
+        </Card>
+        <Card size="sm" className="bg-background/95">
+          <CardHeader className="flex-row items-center justify-between space-y-0">
+            <div>
+              <CardDescription>Requested value</CardDescription>
+              <CardTitle className="text-2xl">
+                ${totals.totalAmount.toLocaleString()}
+              </CardTitle>
             </div>
-            <div className="space-y-2">
-              <Label>Amount (USD)</Label>
-              <Input
-                type="number"
-                value={amount}
-                onChange={(e) => setAmount(e.target.value)}
-                placeholder="10000"
-              />
-            </div>
-            <div className="space-y-2 md:col-span-2">
-              <Label>Notes</Label>
-              <Textarea
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-                placeholder="Optional details…"
-              />
-            </div>
-            {error && (
-              <p className="md:col-span-2 text-sm text-destructive">{error}</p>
-            )}
-            <div className="md:col-span-2 flex gap-2">
-              <Button type="submit">Submit Application</Button>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => {
-                  setName("");
-                  setType("");
-                  setStatus("");
-                  setAmount("");
-                  setNotes("");
-                  setError(null);
-                }}
-              >
-                Clear
-              </Button>
-            </div>
-          </form>
-        </CardContent>
-      </Card>
+            <CircleDollarSign className="size-5 text-primary" aria-hidden="true" />
+          </CardHeader>
+        </Card>
+      </section>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>All Applications ({items.length})</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>ID</TableHead>
-                <TableHead>Name</TableHead>
-                <TableHead>Type</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Amount</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {items.map((a) => (
-                <TableRow key={a.id}>
-                  <TableCell className="font-mono">{a.id}</TableCell>
-                  <TableCell>{a.name}</TableCell>
-                  <TableCell>{a.type}</TableCell>
-                  <TableCell>
-                    <Badge variant="secondary">{a.status}</Badge>
-                  </TableCell>
-                  <TableCell className="text-right">
-                    ${a.amount.toLocaleString()}
-                  </TableCell>
+      <section className="grid gap-6 xl:grid-cols-[0.85fr_1.35fr]">
+        <Card className="bg-background/95">
+          <CardHeader className="border-b">
+            <CardTitle>New Application</CardTitle>
+            <CardDescription>Capture the details required for review.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={submit} className="grid gap-4">
+              <div className="space-y-2">
+                <Label>Applicant Name</Label>
+                <Input
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Jane Doe"
+                />
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-2">
+                  <Label>Type</Label>
+                  <Select value={type} onValueChange={(v) => setType(v ?? "")}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select type" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {TYPES.map((t) => (
+                        <SelectItem key={t} value={t}>
+                          {t}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
+                  <Label>Status</Label>
+                  <Select value={status} onValueChange={(v) => setStatus(v ?? "")}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select status" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {mock.statuses.map((s) => (
+                        <SelectItem key={s} value={s}>
+                          {s}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label>Amount (USD)</Label>
+                <Input
+                  type="number"
+                  value={amount}
+                  onChange={(e) => setAmount(e.target.value)}
+                  placeholder="10000"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Notes</Label>
+                <Textarea
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  placeholder="Optional details"
+                />
+              </div>
+              {error && <p className="text-sm text-destructive">{error}</p>}
+              <div className="flex flex-wrap gap-2">
+                <Button type="submit">
+                  <Plus className="size-4" />
+                  Submit
+                </Button>
+                <Button type="button" variant="outline" onClick={resetForm}>
+                  <Eraser className="size-4" />
+                  Clear
+                </Button>
+              </div>
+            </form>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-background/95">
+          <CardHeader className="border-b">
+            <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+              <div>
+                <CardTitle>Application Queue</CardTitle>
+                <CardDescription>{filteredItems.length} records visible</CardDescription>
+              </div>
+              <div className="relative w-full lg:w-72">
+                <Search className="pointer-events-none absolute left-2.5 top-2 size-4 text-muted-foreground" />
+                <Input
+                  className="pl-8"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Search applications"
+                />
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>ID</TableHead>
+                  <TableHead>Applicant</TableHead>
+                  <TableHead>Type</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead className="text-right">Amount</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
+              </TableHeader>
+              <TableBody>
+                {filteredItems.map((a) => (
+                  <TableRow key={a.id}>
+                    <TableCell className="font-mono text-xs text-muted-foreground">
+                      {a.id}
+                    </TableCell>
+                    <TableCell>
+                      <div className="font-medium">{a.name}</div>
+                      {a.notes && (
+                        <div className="max-w-48 truncate text-xs text-muted-foreground">
+                          {a.notes}
+                        </div>
+                      )}
+                    </TableCell>
+                    <TableCell>{a.type}</TableCell>
+                    <TableCell>
+                      <Badge variant="secondary" className={statusClass(a.status)}>
+                        {a.status}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-right font-medium">
+                      ${a.amount.toLocaleString()}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+            {filteredItems.length === 0 && (
+              <div className="flex flex-col items-center gap-2 py-10 text-sm text-muted-foreground">
+                <Send className="size-5" aria-hidden="true" />
+                No applications match your search.
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </section>
     </div>
   );
 }

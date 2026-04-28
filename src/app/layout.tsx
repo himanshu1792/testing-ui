@@ -14,8 +14,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "TestUI",
-  description: "Mock testing UI",
+  title: "TestUI Operations",
+  description: "Professional workflow UI for applications and tickets",
 };
 
 export default function RootLayout({
@@ -28,9 +28,13 @@ export default function RootLayout({
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-muted/30">
+      <body className="min-h-full flex flex-col">
         <Nav />
-        <main className="flex-1 max-w-6xl w-full mx-auto px-6 py-8">{children}</main>
+        <main className="flex-1 w-full">
+          <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+            {children}
+          </div>
+        </main>
       </body>
     </html>
   );
